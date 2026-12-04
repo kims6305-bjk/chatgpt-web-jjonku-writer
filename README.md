@@ -352,4 +352,4 @@ discovery to implement — roughly a third of the moving parts.
 
 ## License
 
-MIT
+Source-available, non-commercial — see [LICENSE](LICENSE) and [NOTICE](NOTICE). GitHub forks and pull requests are welcome; commercial use and redistribution outside a GitHub fork need written permission. Copies obtained before 2026-12-05 stay under MIT.
