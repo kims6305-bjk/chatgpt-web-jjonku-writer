@@ -350,6 +350,12 @@ Secure Tunnel. This implementation differs in one way: `tunnel-client` supports 
 targets directly, so there is no HTTP server, no `/health` / `/mcp` endpoints, and no OAuth
 discovery to implement — roughly a third of the moving parts.
 
+## Glama
+
+[![chatgpt-web-jjonku-writer MCP server](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer/badges/card.svg)](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer)
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer). There you can browse its tools, check its quality score, and try it online with [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
 ## License
 
 Source-available, non-commercial — see [LICENSE](LICENSE) and [NOTICE](NOTICE). GitHub forks and pull requests are welcome; commercial use and redistribution outside a GitHub fork need written permission. Copies obtained before 2026-12-05 stay under MIT.
