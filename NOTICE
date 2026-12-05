@@ -4,7 +4,10 @@ License: GNU Affero General Public License v3.0 only (AGPL-3.0-only), see LICENS
 
 - Use, modify and redistribute freely, including commercially.
 - If you distribute a modified version or run it as a network service, publish its complete source under AGPL-3.0.
-- Keep this notice and credit: "Based on https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer by kims6305-bjk".
+- Attribution (AGPL-3.0 section 7(b) additional term): any copy, fork, modified version or network service
+  based on this work must keep this NOTICE and show, in its README or about/credits screen:
+  "Based on https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer by kims6305-bjk".
+- 출처 표기(AGPL 7(b) 추가 조건): 복제·포크·수정본·서비스 모두 이 NOTICE를 유지하고 README나 정보 화면에 위 출처를 표기해야 합니다.
 - 요약: 상업 이용 포함 자유 사용·수정·재배포 가능. 단 고친 버전을 배포하거나 서비스로 돌리면 전체 소스를 AGPL-3.0으로 공개.
 - Earlier versions keep the license they were obtained under (MIT before 2026-12-05, source-available non-commercial 2026-12-05).
 - Other licensing: kims6305@naver.com
