@@ -4,6 +4,7 @@
 Run before every commit:  python3 scripts/anonymize_check.py
 Verify the checker itself: python3 scripts/anonymize_check.py --selftest
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -11,7 +12,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 BAD = [
-    r"bjkim", r"유성", r"아빠", r"텔레그램", r"카카오", r"회계사", r"세무사",
+    # negative-control token; personal identifiers live outside the repo (see below)
+    r"NEGATIVE_CONTROL_LEAK",
     # real secrets: the prefix must be followed by actual key material
     r"sk-proj-[A-Za-z0-9_-]{8,}",
     r"sk-admin-[A-Za-z0-9_-]{8,}",
@@ -23,6 +25,14 @@ BAD = [
     # private workspace dirs (product names Hermes/OpenClaw in prose are fine)
     r"\.openclaw", r"/Users/[a-z]+/\.hermes",
 ]
+# Names/handles are not committed — the list itself would leak them.
+# Point ANON_BLOCKLIST at a local file (one regex per line, '#' comments).
+_bl = os.environ.get("ANON_BLOCKLIST")
+if _bl:
+    BAD += [l.strip() for l in Path(_bl).read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.lstrip().startswith("#")]
+else:
+    print("warning: ANON_BLOCKLIST not set — checking built-in patterns only")
 
 EXT = {".md", ".mjs", ".js", ".py", ".json", ".sh", ".yml", ".yaml",
        ".txt", ".toml", ".html", ".css", ".svg", ".plist"}
@@ -62,7 +72,7 @@ def main():
 def selftest():
     """Negative control: a planted leak MUST be caught, and cleanup MUST restore 0."""
     probe = REPO / "_leak_probe.md"
-    probe.write_text("contact bjkim via telegram, key sk-proj-abc\n", encoding="utf-8")
+    probe.write_text("negative control: NEGATIVE_CONTROL_LEAK\n", encoding="utf-8")
     try:
         _, hits = scan()
         assert hits, "SELFTEST FAILED: planted leak was not detected"
