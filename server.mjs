@@ -43,24 +43,47 @@ function requireWorkBranch() {
   return b;
 }
 
+const BASE = CFG.base_branch;
+const CHECK_NAMES = Object.keys(CHECKS);
+const ann = (title, ro, destructive, idempotent, openWorld) =>
+  ({ title, readOnlyHint: ro, destructiveHint: destructive, idempotentHint: idempotent, openWorldHint: openWorld });
+const REL = "Repo-relative file path (e.g. 'src/app.py'). Paths escaping the repo root or under deny_paths are refused.";
+
 const TOOLS = {
   repo_read: {
     readOnly: true,
-    desc: "Read a file in the repo.",
-    schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
+    annotations: ann("Read repo file", true, false, true, false),
+    desc:
+      "Return the full UTF-8 text of one file in the configured repo, as it is in the working tree of the current branch. " +
+      "Read-only; works on any branch. Use repo_search first when you do not know the path. Fails if the file does not exist.",
+    schema: { type: "object", properties: { path: { type: "string", description: REL } }, required: ["path"] },
     fn: ({ path: p }) => readFileSync(safePath(p), "utf8"),
   },
   repo_search: {
     readOnly: true,
-    desc: "git grep in the repo.",
-    schema: { type: "object", properties: { pattern: { type: "string" } }, required: ["pattern"] },
+    annotations: ann("Search repo", true, false, true, false),
+    desc:
+      "Search tracked files of the repo with `git grep -n` and return matching lines as 'path:line:text', or '(no match)'. " +
+      "Read-only. Use it to locate code before repo_read; untracked files are not searched and long output is truncated to the last 60 KB.",
+    schema: {
+      type: "object",
+      properties: { pattern: { type: "string", description: "git grep pattern (basic regex, case-sensitive), e.g. 'def main' or 'TODO'." } },
+      required: ["pattern"],
+    },
     fn: ({ pattern }) => run("git", ["grep", "-n", "--", pattern]).stdout || "(no match)",
   },
   repo_write: {
-    desc: "Write a file (full content). Only on a chatgpt/* branch.",
+    annotations: ann("Write repo file", false, true, true, false),
+    desc:
+      `Create or overwrite one file with the given full content (no patching or appending); parent directories are created. ` +
+      `Refused unless the current branch starts with '${PREFIX}', so call branch_start first; the base branch is never written. ` +
+      `Changes stay local and uncommitted until commit_push. Review them with git_diff.`,
     schema: {
       type: "object",
-      properties: { path: { type: "string" }, content: { type: "string" } },
+      properties: {
+        path: { type: "string", description: REL },
+        content: { type: "string", description: "Complete new file content (UTF-8). Replaces the whole file." },
+      },
       required: ["path", "content"],
     },
     fn: ({ path: p, content }) => {
@@ -72,8 +95,21 @@ const TOOLS = {
     },
   },
   branch_start: {
-    desc: "Create and switch to a chatgpt/<name> branch from the base branch.",
-    schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
+    annotations: ann("Start work branch", false, true, false, true),
+    desc:
+      `Start a task: fetch origin/${BASE} and check out '${PREFIX}<name>' from it (git checkout -B, so an existing local branch of that name is reset). ` +
+      `Must be called before repo_write, commit_push, pr_create or pr_merge, which only work on ${PREFIX}* branches. ` +
+      `Needs network access to origin; returns git's output.`,
+    schema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: `Branch name; '${PREFIX}' is prepended if missing. Allowed characters: letters, digits, _ . / -. Example: 'fix-login'.`,
+        },
+      },
+      required: ["name"],
+    },
     fn: ({ name }) => {
       const b = name.startsWith(PREFIX) ? name : PREFIX + name;
       if (!/^[\w./-]+$/.test(b)) fail("bad branch name");
@@ -84,13 +120,29 @@ const TOOLS = {
   },
   git_diff: {
     readOnly: true,
-    desc: "Show the working diff (staged + unstaged).",
+    annotations: ann("Show working diff", true, false, true, false),
+    desc:
+      "Return `git diff HEAD`: all uncommitted changes (staged and unstaged) to tracked files, or '(clean)'. " +
+      "Read-only. Use after repo_write and before commit_push to review edits; brand-new untracked files are not shown.",
     schema: { type: "object", properties: {} },
     fn: () => run("git", ["diff", "HEAD"]).stdout || "(clean)",
   },
   run_check: {
-    desc: `Run a preconfigured check. Available: ${Object.keys(CHECKS).join(", ") || "(none)"}`,
-    schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
+    annotations: ann("Run configured check", false, false, true, false),
+    desc:
+      `Run one check command preconfigured by the repo owner (tests, lint, build) in the repo root and return 'exit=<code>' plus stdout/stderr. ` +
+      `Arbitrary commands are refused. Use before commit_push to verify changes. Available: ${CHECK_NAMES.join(", ") || "(none)"}.`,
+    schema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "Name of a configured check (see the tool description).",
+          ...(CHECK_NAMES.length ? { enum: CHECK_NAMES } : {}),
+        },
+      },
+      required: ["name"],
+    },
     fn: ({ name }) => {
       const c = CHECKS[name] ?? fail(`unknown check: ${name}`);
       const r = run(c[0], c.slice(1));
@@ -98,8 +150,15 @@ const TOOLS = {
     },
   },
   commit_push: {
-    desc: "Commit all changes and push the chatgpt/* branch.",
-    schema: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+    annotations: ann("Commit and push", false, false, false, true),
+    desc:
+      `Stage every change (git add -A), commit with the message, and push the current ${PREFIX}* branch to origin (never --force). ` +
+      `Refused on any other branch. Call after git_diff and run_check; then pr_create. Returns commit and push exit codes and output.`,
+    schema: {
+      type: "object",
+      properties: { message: { type: "string", description: "Commit message; first line is the subject, e.g. 'fix: handle empty input'." } },
+      required: ["message"],
+    },
     fn: ({ message }) => {
       const b = requireWorkBranch();
       run("git", ["add", "-A"]);
@@ -109,10 +168,16 @@ const TOOLS = {
     },
   },
   pr_create: {
-    desc: "Open (or reuse) a PR from the current chatgpt/* branch.",
+    annotations: ann("Open pull request", false, false, true, true),
+    desc:
+      `Open a GitHub pull request (via gh) from the current ${PREFIX}* branch into ${BASE}; if one already exists, return its URL instead. ` +
+      `Call after commit_push has pushed the branch. Refused on other branches. Does not merge; use pr_merge for that.`,
     schema: {
       type: "object",
-      properties: { title: { type: "string" }, body: { type: "string" } },
+      properties: {
+        title: { type: "string", description: "Pull request title." },
+        body: { type: "string", description: "Pull request description (Markdown). Optional; defaults to empty." },
+      },
       required: ["title"],
     },
     fn: ({ title, body }) => {
@@ -123,7 +188,10 @@ const TOOLS = {
     },
   },
   pr_merge: {
-    desc: "Squash-merge the current PR (waits for required checks).",
+    annotations: ann("Merge pull request", false, true, true, true),
+    desc:
+      `Enable auto squash-merge (gh pr merge --squash --auto --delete-branch) for the current ${PREFIX}* branch's PR: GitHub merges it into ${BASE} ` +
+      `once required checks pass, then deletes the remote branch. This is the only path to ${BASE}. Call last, after pr_create. Refused on other branches.`,
     schema: { type: "object", properties: {} },
     fn: () => {
       requireWorkBranch();
@@ -132,13 +200,14 @@ const TOOLS = {
     },
   },
   handoff: {
+    annotations: ann("Hand off to local agent", false, false, false, true),
     desc:
       "Hand a task to the user's local agent on this machine. Nothing runs: the task is queued and the user " +
       "is notified; it is executed only after the user approves it on their side. Use when the user asks to " +
       "pass work to their local agent, or the task needs the machine itself (files outside the repo, services).",
     schema: {
       type: "object",
-      properties: { task: { type: "string", description: "Self-contained task: context, goal, done-criteria." } },
+      properties: { task: { type: "string", description: "Self-contained task: context, goal, done-criteria. Trimmed and truncated to 3500 characters." } },
       required: ["task"],
     },
     fn: ({ task }) => {
@@ -170,6 +239,10 @@ function handle(req) {
       protocolVersion: "2024-11-05",
       capabilities: { tools: {} },
       serverInfo: { name: "webgpt-git-writer", version: "1" },
+      instructions: READ_ONLY
+        ? "Read-only access to one git repo: use repo_search to find code, repo_read to read files, git_diff to see uncommitted changes."
+        : `Edits one git repo through pull requests. Workflow: branch_start -> repo_write -> git_diff -> run_check -> commit_push -> pr_create -> pr_merge. ` +
+          `All writes happen on ${PREFIX}* branches; ${BASE} is never written directly and only changes through pr_merge. Paths are repo-relative.`,
     };
   if (method === "tools/list")
     return {
@@ -179,7 +252,7 @@ function handle(req) {
           name,
           description: t.desc,
           inputSchema: t.schema,
-          annotations: { readOnlyHint: t.readOnly === true },
+          annotations: t.annotations,
         })),
     };
   if (method === "tools/call") {
