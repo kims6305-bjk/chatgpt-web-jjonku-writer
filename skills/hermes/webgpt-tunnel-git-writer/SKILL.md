@@ -2,7 +2,7 @@
 name: webgpt-tunnel-git-writer
 description: "Give web ChatGPT commit/PR access to a local repo via OpenAI tunnel."
 version: 1.0.0
-license: LicenseRef-kims6305-SAL-NC-1.0
+license: AGPL-3.0-only
 metadata:
   hermes:
     tags: [mcp, tunnel, chatgpt, git, quota]

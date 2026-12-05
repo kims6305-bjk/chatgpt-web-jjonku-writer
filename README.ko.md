@@ -253,4 +253,4 @@ python3 test_webgpt.py            # 오프라인(가짜 브라우저): WEBGPT OF
 
 ## 라이선스
 
-소스 공개·비상업 라이선스 — [LICENSE](LICENSE)·[NOTICE](NOTICE) 참고. GitHub 포크·PR은 환영하며, 상업 이용과 포크 밖 재배포는 사전 서면 허락이 필요합니다. 2026-12-05 이전에 받은 사본은 MIT가 유지됩니다.
+AGPL-3.0 — [LICENSE](LICENSE)·[NOTICE](NOTICE) 참고. 상업 이용을 포함해 자유롭게 쓰고 고치고 재배포할 수 있지만, 고친 버전은 (네트워크 서비스로만 돌려도) 소스를 AGPL-3.0으로 공개해야 합니다.

@@ -1,13 +1,10 @@
 chatgpt-web-jjonku-writer
-Copyright (c) 2026 kims6305-bjk — https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer
-License: kims6305-bjk Source-Available Non-Commercial License 1.0 (see LICENSE). Not open source.
+Copyright (C) 2026 kims6305-bjk — https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer
+License: GNU Affero General Public License v3.0 only (AGPL-3.0-only), see LICENSE.
 
-- OK: read, personal/non-commercial use, fork on GitHub, pull requests.
-- Not OK without written permission: commercial use, redistribution outside a GitHub fork,
-  AI training/dataset collection, removing this notice.
-- Re-implementations made with access to this source are derivatives and must credit:
-  "Based on https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer by kims6305-bjk"
-- 요약: 열람·비상업 사용·GitHub 포크 OK / 상업 이용·포크 밖 재배포·AI 학습 수집은 사전 서면 허락 필요.
-  이 소스를 참고한 재구현은 파생물로 보며 위 출처 표기가 필요합니다.
-- Copies obtained before 2026-12-05 keep the license they were obtained under.
-- Commercial licensing: kims6305@naver.com
+- Use, modify and redistribute freely, including commercially.
+- If you distribute a modified version or run it as a network service, publish its complete source under AGPL-3.0.
+- Keep this notice and credit: "Based on https://github.com/kims6305-bjk/chatgpt-web-jjonku-writer by kims6305-bjk".
+- 요약: 상업 이용 포함 자유 사용·수정·재배포 가능. 단 고친 버전을 배포하거나 서비스로 돌리면 전체 소스를 AGPL-3.0으로 공개.
+- Earlier versions keep the license they were obtained under (MIT before 2026-12-05, source-available non-commercial 2026-12-05).
+- Other licensing: kims6305@naver.com
