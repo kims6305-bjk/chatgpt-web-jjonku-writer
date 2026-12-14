@@ -2,6 +2,10 @@
 
 [**English**](README.md) | [한국어](README.ko.md)
 
+> **TL;DR** — What: a local stdio MCP server behind OpenAI Secure Tunnel that gives web ChatGPT nine guarded tools to read, write, commit and open PRs in one repository on your machine, with no shell tool.
+> For: developers whose Codex CLI quota runs out; on a measured account with a hard-exhausted Codex pool (`usage_limit_reached (429)`), chatgpt.com still answered coding requests.
+> Bottom line: end-to-end verified on a Business workspace (Plus/Pro write access depends on account rollout); every change lands on a `chatgpt/*` branch and a PR, and it gives you a second cockpit, not your agent a fallback model.
+
 > **Jjonku (쫀쿠)** is Korean AI-community slang for an AI subscription/account. “Web jjonku” means using the regular ChatGPT web-app allowance rather than the Codex CLI allowance.
 
 **Let the ChatGPT web app write code in your local repo — on a usage quota separate from Codex.**
@@ -355,6 +359,17 @@ discovery to implement — roughly a third of the moving parts.
 [![chatgpt-web-jjonku-writer MCP server](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer/badges/card.svg)](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer)
 
 This server is listed on [Glama](https://glama.ai/mcp/servers/kims6305-bjk/chatgpt-web-jjonku-writer). There you can browse its tools, check its quality score, and try it online with [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
+## FAQ
+
+### How can I let ChatGPT on the web edit code in my local repo?
+Install the writer, create an OpenAI Secure Tunnel and a restricted runtime key, start the `tunnel-client` daemon, then add a custom connector (Connection: Tunnel, Authentication: No authentication) in ChatGPT settings. ChatGPT can then branch, write, run preconfigured checks, commit and open a PR.
+
+### Does web ChatGPT usage count against my Codex limit?
+OpenAI's pricing docs say ChatGPT Work and Codex share usage and that regular chat usage isn't included. On a measured account with an exhausted Codex pool, chatgpt.com still answered both casual and coding requests.
+
+### Can web ChatGPT act as a fallback model for my coding agent?
+No. The web app returns prose, not tool calls, so it cannot sit in an agent's model fallback chain; the repository itself (branches, commits, PRs) is the only handoff surface.
 
 ## License
 
