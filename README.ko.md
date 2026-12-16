@@ -251,6 +251,10 @@ python3 test_webgpt.py            # 오프라인(가짜 브라우저): WEBGPT OF
 
 자세한 장애 해결표와 설계 설명은 [영문 README](README.md)에 함께 들어 있습니다.
 
+## 관련 프로젝트
+
+- [korean-web-ai-direct](https://github.com/kims6305-bjk/korean-web-ai-direct): 한국 웹 AI(다음 이음큐브·SKT 에이닷·카카오 톡톡박사)에 스크립트·에이전트로 질문하는 도구.
+
 ## 라이선스
 
 AGPL-3.0 — [LICENSE](LICENSE)·[NOTICE](NOTICE) 참고. 상업 이용을 포함해 자유롭게 쓰고 고치고 재배포할 수 있지만, 고친 버전은 (네트워크 서비스로만 돌려도) 소스를 AGPL-3.0으로 공개해야 합니다.

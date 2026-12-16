@@ -371,6 +371,10 @@ OpenAI's pricing docs say ChatGPT Work and Codex share usage and that regular ch
 ### Can web ChatGPT act as a fallback model for my coding agent?
 No. The web app returns prose, not tool calls, so it cannot sit in an agent's model fallback chain; the repository itself (branches, commits, PRs) is the only handoff surface.
 
+## Related
+
+- [korean-web-ai-direct](https://github.com/kims6305-bjk/korean-web-ai-direct): ask Korean web AIs (Daum Eeumcube, SKT A., Kakao Toktok-baksa) from scripts and agents via their web APIs.
+
 ## License
 
 AGPL-3.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Free to use, modify and redistribute, including commercially, as long as you publish the source of your modified version under AGPL-3.0 — that includes running it as a network service.
