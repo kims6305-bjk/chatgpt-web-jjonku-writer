@@ -63,6 +63,10 @@ assert.ok(configured.deny_paths?.length, "writer.config.json must define at leas
 const r3 = await tool("repo_read", { path: configured.deny_paths[0] });
 assert.match(r3.error.message, /protected path/, "deny_paths must be refused");
 
+// GUARD 6: .git is refused whatever deny_paths says, in any letter case
+for (const g of [".git/hooks/pre-commit", ".GIT/config", "sub/.git/config"])
+  assert.match((await tool("repo_read", { path: g })).error.message, /protected path/, `${g} must be refused`);
+
 // GUARD 3: write refused off a chatgpt/* branch
 const r4 = await tool("repo_write", { path: "tmp_probe.txt", content: "x" });
 assert.match(r4.error.message, /not chatgpt\//, "write off work-branch must be refused");
@@ -82,5 +86,5 @@ if (checks.length) {
   assert.match(r7.result.content[0].text, /^exit=/, `run_check ${checks[0]}`);
 }
 
-console.log("ALL PASS (7 assertions, 5 guards)");
+console.log("ALL PASS (10 assertions, 6 guards)");
 p.kill();

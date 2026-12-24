@@ -16,7 +16,7 @@ const PREFIX = CFG.branch_prefix ?? "chatgpt/";
 const CHECKS = CFG.checks ?? {};           // {name: ["cmd","arg",...]}
 // optional {inbox: "/abs/requests.jsonl", notify: ["cmd", ...]} — task text goes to notify on stdin
 const HANDOFF = CFG.handoff?.inbox ? { ...CFG.handoff, inbox: path.resolve(CFG.handoff.inbox) } : null;
-const DENY = (CFG.deny_paths ?? [".github/workflows", ".git/config"]).map((p) => p.replace(/\/+$/, ""));
+const DENY = (CFG.deny_paths ?? [".github/workflows"]).map((p) => p.replace(/\/+$/, "").toLowerCase());
 
 const fail = (m) => { throw new Error(m); };
 
@@ -24,7 +24,9 @@ function safePath(rel) {
   const abs = path.resolve(ROOT, rel);
   if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) fail(`path escapes repo: ${rel}`);
   const r = path.relative(ROOT, abs);
-  if (DENY.some((d) => r === d || r.startsWith(d + path.sep))) fail(`protected path: ${r}`);
+  // .git is always off limits: a file in .git/hooks would run on commit. Compare in lower case (macOS/Windows ignore case).
+  const low = r.toLowerCase();
+  if (low.split(path.sep).includes(".git") || DENY.some((d) => low === d || low.startsWith(d + path.sep))) fail(`protected path: ${r}`);
   return abs;
 }
 
@@ -47,7 +49,7 @@ const BASE = CFG.base_branch;
 const CHECK_NAMES = Object.keys(CHECKS);
 const ann = (title, ro, destructive, idempotent, openWorld) =>
   ({ title, readOnlyHint: ro, destructiveHint: destructive, idempotentHint: idempotent, openWorldHint: openWorld });
-const REL = "Repo-relative file path (e.g. 'src/app.py'). Paths escaping the repo root or under deny_paths are refused.";
+const REL = "Repo-relative file path (e.g. 'src/app.py'). Paths escaping the repo root, inside .git or under deny_paths are refused.";
 
 const TOOLS = {
   repo_read: {

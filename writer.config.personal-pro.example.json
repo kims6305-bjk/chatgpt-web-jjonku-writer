@@ -5,7 +5,7 @@
   "branch_prefix": "chatgpt/",
   "deny_paths": [
     ".github/workflows",
-    ".git/config",
+    ".git",
     ".env"
   ],
   "checks": {}

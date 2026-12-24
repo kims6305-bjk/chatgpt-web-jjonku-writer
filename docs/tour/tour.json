@@ -1,0 +1,338 @@
+{
+  "title": "웹 ChatGPT로 코드 고치고 PR 열기",
+  "tagline": "웹 ChatGPT가 내 컴퓨터의 저장소 하나를 고치고 PR까지 열게 해 준다",
+  "lang": "ko",
+  "zones": [
+    {
+      "id": "web",
+      "name": "웹"
+    },
+    {
+      "id": "way",
+      "name": "잇는 길"
+    },
+    {
+      "id": "mine",
+      "name": "내 컴퓨터 프로그램"
+    },
+    {
+      "id": "work",
+      "name": "작업물과 화면"
+    }
+  ],
+  "parts": [
+    {
+      "id": "gpt",
+      "zone": "web",
+      "name": "웹 ChatGPT",
+      "does": "채팅으로 부탁을 받고, 필요한 도구를 골라 쓴다",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "tunnel",
+      "zone": "way",
+      "name": "보안 통로",
+      "does": "OpenAI의 연결 프로그램. 채팅의 요청을 내 컴퓨터로 전한다",
+      "paths": [
+        "setup-tunnel.sh",
+        "install-service.sh"
+      ],
+      "outside": true
+    },
+    {
+      "id": "browser",
+      "zone": "way",
+      "name": "Aside 브라우저",
+      "does": "로그인된 ChatGPT 탭을 명령대로 움직인다",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "tools",
+      "zone": "mine",
+      "name": "도구 창구",
+      "does": "정해진 도구만 내준다. 쓰기는 작업 브랜치에서만 된다",
+      "paths": [
+        "server.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "skills",
+      "zone": "mine",
+      "name": "설명서 문지기",
+      "does": "허락한 설명서만 질문에 붙이고, 개인정보가 보이면 막는다",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "asker",
+      "zone": "mine",
+      "name": "질문 배달",
+      "does": "질문을 한 건씩 보내고, 끝난 답을 읽어 온다",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "runner",
+      "zone": "mine",
+      "name": "코드 시험",
+      "does": "받은 코드를 내가 쓴 테스트로 돌려 본다",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "inbox",
+      "zone": "work",
+      "name": "승인 대기함",
+      "does": "내 AI에게 넘길 일을 쌓아 둔다. 설정해야 켜진다",
+      "paths": [
+        "server.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "repo",
+      "zone": "work",
+      "name": "내 저장소",
+      "does": "고칠 코드가 있는 폴더 하나",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "github",
+      "zone": "work",
+      "name": "GitHub",
+      "does": "올라온 브랜치와 PR을 보관하고 합친다",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "page",
+      "zone": "work",
+      "name": "질문 화면",
+      "does": "내 컴퓨터에서 여는 화면. 묻기와 코드 만들기가 있다",
+      "paths": [
+        "webgpt/app.py"
+      ],
+      "outside": false
+    }
+  ],
+  "links": [
+    {
+      "from": "gpt",
+      "to": "tunnel",
+      "says": "도구 요청",
+      "proof": {
+        "path": "setup-tunnel.sh",
+        "quote": "--tunnel-id \"$CONTROL_PLANE_TUNNEL_ID\""
+      }
+    },
+    {
+      "from": "tunnel",
+      "to": "tools",
+      "says": "요청 전달",
+      "proof": {
+        "path": "setup-tunnel.sh",
+        "quote": "--mcp-command \"node $HOME_DIR/server.mjs\""
+      }
+    },
+    {
+      "from": "tools",
+      "to": "inbox",
+      "says": "할 일 쌓기",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "writeFileSync(HANDOFF.inbox, JSON.stringify({ id, ts: new Date().toISOString(), task: t })"
+      }
+    },
+    {
+      "from": "tools",
+      "to": "repo",
+      "says": "고치고 검사",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "writeFileSync(abs, content);"
+      }
+    },
+    {
+      "from": "tools",
+      "to": "github",
+      "says": "브랜치·PR 올리기",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "const r = run(\"gh\", [\"pr\", \"create\", \"--base\", CFG.base_branch,"
+      }
+    },
+    {
+      "from": "page",
+      "to": "asker",
+      "says": "질문",
+      "proof": {
+        "path": "webgpt/app.py",
+        "quote": "fn, args = webgpt.ask, (body[\"prompt\"],)"
+      }
+    },
+    {
+      "from": "page",
+      "to": "runner",
+      "says": "할 일과 테스트",
+      "proof": {
+        "path": "webgpt/app.py",
+        "quote": "fn, args = webgpt.code, (body[\"spec\"], body[\"test\"])"
+      }
+    },
+    {
+      "from": "runner",
+      "to": "asker",
+      "says": "코드 부탁",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "r = ask(prompt)"
+      }
+    },
+    {
+      "from": "asker",
+      "to": "skills",
+      "says": "설명서 붙이기",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "full, used = expand_skills(prompt)"
+      }
+    },
+    {
+      "from": "asker",
+      "to": "browser",
+      "says": "움직일 순서",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "p = subprocess.run([c[\"aside\"], \"repl\", *acct, code]"
+      }
+    },
+    {
+      "from": "browser",
+      "to": "gpt",
+      "says": "질문 넣고 답 읽기",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "await pg.keyboard.press('Enter');"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "name": "채팅으로 코드 고치기",
+      "beats": [
+        {
+          "part": "gpt",
+          "text": "채팅에서 코드를 고쳐 PR을 열어 달라고 부탁한다"
+        },
+        {
+          "part": "tunnel",
+          "text": "보안 통로가 그 요청을 내 컴퓨터로 전한다"
+        },
+        {
+          "part": "tools",
+          "text": "정해진 도구인지, 작업 브랜치인지 확인한다"
+        },
+        {
+          "part": "repo",
+          "text": "파일을 고치고, 미리 정해 둔 테스트를 돌린다"
+        },
+        {
+          "part": "tools",
+          "text": "바뀐 내용을 모아 저장한다"
+        },
+        {
+          "part": "github",
+          "text": "작업 브랜치를 올리고 PR을 연다"
+        }
+      ]
+    },
+    {
+      "name": "내 화면에서 코드 받기",
+      "beats": [
+        {
+          "part": "page",
+          "text": "할 일과, 통과해야 할 테스트를 적어 보낸다"
+        },
+        {
+          "part": "runner",
+          "text": "테스트까지 붙여 코드를 써 달라고 한다"
+        },
+        {
+          "part": "asker",
+          "text": "브라우저로 웹 ChatGPT에 묻고 코드를 받아 온다"
+        },
+        {
+          "part": "runner",
+          "text": "내 컴퓨터에서 테스트한다. 모두 세 번까지 시도한다"
+        },
+        {
+          "part": "page",
+          "text": "통과했는지와 만들어진 파일을 보여 준다"
+        }
+      ]
+    },
+    {
+      "name": "질문만 하기",
+      "beats": [
+        {
+          "part": "page",
+          "text": "질문을 적고 보낸다"
+        },
+        {
+          "part": "asker",
+          "text": "앞선 질문이 있으면 끝날 때까지 기다린다"
+        },
+        {
+          "part": "skills",
+          "text": "어울리는 내 설명서를 붙인다. 개인정보가 보이면 멈춘다"
+        },
+        {
+          "part": "asker",
+          "text": "완성된 질문을 브라우저로 넘긴다"
+        },
+        {
+          "part": "browser",
+          "text": "임시 채팅을 열고 질문을 붙여 넣는다"
+        },
+        {
+          "part": "gpt",
+          "text": "답을 다 쓰면 그 글을 읽어 화면에 보여 준다"
+        }
+      ]
+    }
+  ],
+  "built": {
+    "files": {
+      "install-service.sh": {
+        "at": "install-service.sh",
+        "id": "1f38e2e16f47b0771214628e32d7b94be67d268b"
+      },
+      "server.mjs": {
+        "at": "server.mjs",
+        "id": "efc8df0b67fa4023d315e6066fe7e033d0b22c07"
+      },
+      "setup-tunnel.sh": {
+        "at": "setup-tunnel.sh",
+        "id": "a98cca4ce9e41eff54ebb191952cd91d5f2e8754"
+      },
+      "webgpt/app.py": {
+        "at": "webgpt/app.py",
+        "id": "36c2bbaae6ff6538c10eefa0730106e408a400ec"
+      },
+      "webgpt/webgpt.py": {
+        "at": "webgpt/webgpt.py",
+        "id": "e3ad84555cf548535aef62330b6b2a2e56be8527"
+      }
+    }
+  }
+}

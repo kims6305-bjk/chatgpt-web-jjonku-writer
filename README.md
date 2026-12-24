@@ -56,6 +56,15 @@ Web ChatGPT  →  OpenAI Secure Tunnel  →  your machine (tunnel-client)
 
 ---
 
+## How it works at a glance
+
+<img src="docs/tour-en/tour.gif" alt="Edit code and open PRs from web ChatGPT — Lets web ChatGPT edit one repo on your computer and open a PR" width="960">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tour-en/map-dark.png">
+  <img src="docs/tour-en/map-light.png" alt="Edit code and open PRs from web ChatGPT — Lets web ChatGPT edit one repo on your computer and open a PR">
+</picture>
+
 ## Why this exists
 
 Coding-agent CLIs (Codex CLI, and anything using the `openai-codex` OAuth route) draw from the
@@ -97,12 +106,14 @@ Nine MCP tools exposed to web ChatGPT — and nothing else:
 | `branch_start` | create/switch to `chatgpt/<name>` off the base branch |
 | `repo_write` | write a file (work branch only) |
 | `git_diff` | show the working diff |
-| `run_check` | run a **preconfigured** check (tests/lint) — not arbitrary commands |
+| `run_check` | run a **preconfigured** check (tests/lint); it executes the repo's current files, including ones ChatGPT just edited |
 | `commit_push` | commit + push the work branch |
 | `pr_create` | open/reuse a PR |
 | `pr_merge` | squash-merge with `--auto` (waits for required checks) |
 
-**No shell tool. No arbitrary command execution.**
+**No shell tool: ChatGPT cannot choose the command line.** It can still run code indirectly. If it edits `package.json` or a
+test and then calls `run_check`, the edited code runs on your machine with your permissions. If you don't want that, leave
+`checks` empty or run the writer in a container or under a separate OS account.
 
 ---
 
@@ -148,19 +159,19 @@ These are real and not fixable by configuration.
 
 | Control | Enforcement |
 |---|---|
-| No shell | there is no shell tool; `run_check` only runs commands listed in your config |
+| No shell | there is no shell tool; `run_check` only runs commands listed in your config (those commands do run code ChatGPT may have edited) |
 | Path escape | resolved path must stay under `repo_root` |
-| Protected paths | `deny_paths` (e.g. `.github/workflows`, `.git/config`) rejected |
+| Protected paths | `.git` is always rejected; `deny_paths` (e.g. `.github/workflows`) are rejected too |
 | Branch discipline | writes/commits refused unless on `chatgpt/*` |
-| No force-push | `git push` without `--force`; no branch deletion tool |
-| Self-modification | the writer lives **outside** the repo, so it cannot edit itself or its own checks |
+| No force-push | `git push` without `--force`; the only branch ever deleted is the remote work branch, after `pr_merge` merges it |
+| Self-modification | the writer lives **outside** the repo, so it cannot edit itself or the list of check commands |
 | Secrets | tunnel key stored `chmod 600` outside the repo |
 
-All seven are asserted by `selfcheck.mjs`, which deliberately triggers each failure:
+`selfcheck.mjs` deliberately triggers the path, `.git`, `deny_paths`, branch and unknown-check failures:
 
 ```
 $ node selfcheck.mjs
-ALL PASS (7 assertions, 5 guards)
+ALL PASS (10 assertions, 6 guards)
 ```
 
 Guards proving things *fail* is only half. `e2e-test.mjs` proves the happy path against a throwaway

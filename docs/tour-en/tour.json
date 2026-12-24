@@ -1,0 +1,338 @@
+{
+  "title": "Edit code and open PRs from web ChatGPT",
+  "tagline": "Lets web ChatGPT edit one repo on your computer and open a PR",
+  "lang": "en",
+  "zones": [
+    {
+      "id": "web",
+      "name": "Web"
+    },
+    {
+      "id": "way",
+      "name": "The way in"
+    },
+    {
+      "id": "mine",
+      "name": "On my computer"
+    },
+    {
+      "id": "work",
+      "name": "Work and screens"
+    }
+  ],
+  "parts": [
+    {
+      "id": "gpt",
+      "zone": "web",
+      "name": "Web ChatGPT",
+      "does": "Takes requests in chat and picks the tools it needs",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "tunnel",
+      "zone": "way",
+      "name": "Secure tunnel",
+      "does": "OpenAI's connector; brings chat requests to your computer",
+      "paths": [
+        "setup-tunnel.sh",
+        "install-service.sh"
+      ],
+      "outside": true
+    },
+    {
+      "id": "browser",
+      "zone": "way",
+      "name": "Aside browser",
+      "does": "Moves a logged-in ChatGPT tab as it is told",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "tools",
+      "zone": "mine",
+      "name": "Tool desk",
+      "does": "Offers a fixed set of tools; writes only on a work branch",
+      "paths": [
+        "server.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "skills",
+      "zone": "mine",
+      "name": "Skill guard",
+      "does": "Attaches only allowed skill notes; blocks private-looking text",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "asker",
+      "zone": "mine",
+      "name": "Question runner",
+      "does": "Sends questions one at a time and reads the finished answer",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "runner",
+      "zone": "mine",
+      "name": "Code tester",
+      "does": "Runs the code it gets against a test you wrote",
+      "paths": [
+        "webgpt/webgpt.py"
+      ],
+      "outside": false
+    },
+    {
+      "id": "inbox",
+      "zone": "work",
+      "name": "Approval inbox",
+      "does": "Queues jobs for your own AI agent; off until you set it up",
+      "paths": [
+        "server.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "repo",
+      "zone": "work",
+      "name": "My repo",
+      "does": "The one folder of code to be edited",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "github",
+      "zone": "work",
+      "name": "GitHub",
+      "does": "Keeps the pushed branch and PR, and merges it",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "page",
+      "zone": "work",
+      "name": "Ask page",
+      "does": "A page on your computer with an Ask tab and a Code tab",
+      "paths": [
+        "webgpt/app.py"
+      ],
+      "outside": false
+    }
+  ],
+  "links": [
+    {
+      "from": "gpt",
+      "to": "tunnel",
+      "says": "Tool request",
+      "proof": {
+        "path": "setup-tunnel.sh",
+        "quote": "--tunnel-id \"$CONTROL_PLANE_TUNNEL_ID\""
+      }
+    },
+    {
+      "from": "tunnel",
+      "to": "tools",
+      "says": "Pass it on",
+      "proof": {
+        "path": "setup-tunnel.sh",
+        "quote": "--mcp-command \"node $HOME_DIR/server.mjs\""
+      }
+    },
+    {
+      "from": "tools",
+      "to": "inbox",
+      "says": "Queue a job",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "writeFileSync(HANDOFF.inbox, JSON.stringify({ id, ts: new Date().toISOString(), task: t })"
+      }
+    },
+    {
+      "from": "tools",
+      "to": "repo",
+      "says": "Edit and check",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "writeFileSync(abs, content);"
+      }
+    },
+    {
+      "from": "tools",
+      "to": "github",
+      "says": "Push and open PR",
+      "proof": {
+        "path": "server.mjs",
+        "quote": "const r = run(\"gh\", [\"pr\", \"create\", \"--base\", CFG.base_branch,"
+      }
+    },
+    {
+      "from": "page",
+      "to": "asker",
+      "says": "Question",
+      "proof": {
+        "path": "webgpt/app.py",
+        "quote": "fn, args = webgpt.ask, (body[\"prompt\"],)"
+      }
+    },
+    {
+      "from": "page",
+      "to": "runner",
+      "says": "Task and test",
+      "proof": {
+        "path": "webgpt/app.py",
+        "quote": "fn, args = webgpt.code, (body[\"spec\"], body[\"test\"])"
+      }
+    },
+    {
+      "from": "runner",
+      "to": "asker",
+      "says": "Ask for code",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "r = ask(prompt)"
+      }
+    },
+    {
+      "from": "asker",
+      "to": "skills",
+      "says": "Attach skills",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "full, used = expand_skills(prompt)"
+      }
+    },
+    {
+      "from": "asker",
+      "to": "browser",
+      "says": "Steps to follow",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "p = subprocess.run([c[\"aside\"], \"repl\", *acct, code]"
+      }
+    },
+    {
+      "from": "browser",
+      "to": "gpt",
+      "says": "Ask and read answer",
+      "proof": {
+        "path": "webgpt/webgpt.py",
+        "quote": "await pg.keyboard.press('Enter');"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "name": "Fix code from a chat",
+      "beats": [
+        {
+          "part": "gpt",
+          "text": "In a chat, you ask for a code fix and a PR"
+        },
+        {
+          "part": "tunnel",
+          "text": "The secure tunnel brings that request to your computer"
+        },
+        {
+          "part": "tools",
+          "text": "The desk checks the tool is on its list and the branch is a work branch"
+        },
+        {
+          "part": "repo",
+          "text": "The file is edited and a test you chose beforehand is run"
+        },
+        {
+          "part": "tools",
+          "text": "The changes are gathered into a commit"
+        },
+        {
+          "part": "github",
+          "text": "The work branch is pushed and a PR is opened"
+        }
+      ]
+    },
+    {
+      "name": "Get code from my page",
+      "beats": [
+        {
+          "part": "page",
+          "text": "You write the task and a test the code must pass"
+        },
+        {
+          "part": "runner",
+          "text": "The test goes along with the request for code"
+        },
+        {
+          "part": "asker",
+          "text": "It asks web ChatGPT through the browser and brings back code"
+        },
+        {
+          "part": "runner",
+          "text": "The test runs on your computer, up to three tries in all"
+        },
+        {
+          "part": "page",
+          "text": "The page shows pass or fail and the files it made"
+        }
+      ]
+    },
+    {
+      "name": "Just ask a question",
+      "beats": [
+        {
+          "part": "page",
+          "text": "You type a question and send it"
+        },
+        {
+          "part": "asker",
+          "text": "If another question is running, it waits its turn"
+        },
+        {
+          "part": "skills",
+          "text": "Fitting skill notes are attached; private-looking text stops it"
+        },
+        {
+          "part": "asker",
+          "text": "The full question is handed to the browser"
+        },
+        {
+          "part": "browser",
+          "text": "It opens a temporary chat and pastes the question"
+        },
+        {
+          "part": "gpt",
+          "text": "When the answer is finished, it is read back to the page"
+        }
+      ]
+    }
+  ],
+  "built": {
+    "files": {
+      "install-service.sh": {
+        "at": "install-service.sh",
+        "id": "1f38e2e16f47b0771214628e32d7b94be67d268b"
+      },
+      "server.mjs": {
+        "at": "server.mjs",
+        "id": "efc8df0b67fa4023d315e6066fe7e033d0b22c07"
+      },
+      "setup-tunnel.sh": {
+        "at": "setup-tunnel.sh",
+        "id": "a98cca4ce9e41eff54ebb191952cd91d5f2e8754"
+      },
+      "webgpt/app.py": {
+        "at": "webgpt/app.py",
+        "id": "36c2bbaae6ff6538c10eefa0730106e408a400ec"
+      },
+      "webgpt/webgpt.py": {
+        "at": "webgpt/webgpt.py",
+        "id": "e3ad84555cf548535aef62330b6b2a2e56be8527"
+      }
+    }
+  }
+}

@@ -39,6 +39,15 @@ ChatGPT 웹앱이 로컬 저장소를 직접 읽고 수정하고 테스트한 �
             → stdio MCP Git writer → 지정 저장소 → chatgpt/* 브랜치 → PR
 ```
 
+## 한눈에 보는 동작
+
+<img src="docs/tour/tour.gif" alt="웹 ChatGPT로 코드 고치고 PR 열기 — 웹 ChatGPT가 내 컴퓨터의 저장소 하나를 고치고 PR까지 열게 해 준다" width="960">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tour/map-dark.png">
+  <img src="docs/tour/map-light.png" alt="웹 ChatGPT로 코드 고치고 PR 열기 — 웹 ChatGPT가 내 컴퓨터의 저장소 하나를 고치고 PR까지 열게 해 준다">
+</picture>
+
 ## 왜 쓰나요?
 
 Codex CLI와 `openai-codex` OAuth 경로는 Codex 사용량 풀을 소비합니다. 반면 OpenAI 공식 요금 문서는 일반 ChatGPT 사용량은 Codex 사용량에 포함되지 않는다고 설명합니다.
@@ -73,28 +82,30 @@ Codex CLI와 `openai-codex` OAuth 경로는 Codex 사용량 풀을 소비합니�
 - `branch_start`: 기준 브랜치에서 `chatgpt/<name>` 생성
 - `repo_write`: 파일 전체 쓰기 (`chatgpt/*`에서만)
 - `git_diff`: 변경사항 보기
-- `run_check`: 설정에 등록된 검사만 실행
+- `run_check`: 설정에 등록된 검사만 실행 (ChatGPT가 방금 고친 파일도 함께 실행됨)
 - `commit_push`: 커밋하고 작업 브랜치 push
 - `pr_create`: PR 생성/재사용
 - `pr_merge`: required checks 통과 후 squash auto-merge
 
-**셸 도구와 임의 명령 실행은 없습니다.**
+**셸 도구는 없어서 ChatGPT가 명령을 직접 고를 수는 없습니다.** 그래도 코드를 간접적으로 실행할 수는 있습니다.
+`package.json`이나 테스트를 고친 뒤 `run_check`를 부르면, 고친 코드가 내 컴퓨터에서 내 권한으로 실행됩니다.
+원하지 않으면 `checks`를 비워 두거나, 컨테이너나 별도 OS 계정에서 실행하세요.
 
 ## 보안 경계
 
 | 통제 | 강제 방식 |
 |---|---|
 | 저장소 밖 접근 금지 | 모든 경로가 `repo_root` 아래인지 확인 |
-| 보호 파일 금지 | `.github/workflows`, `.git/config` 등을 `deny_paths`로 차단 |
+| 보호 파일 금지 | `.git`은 항상 차단, `.github/workflows` 등은 `deny_paths`로 차단 |
 | 작업 브랜치 강제 | `chatgpt/*`가 아니면 쓰기·커밋 거부 |
 | force-push 금지 | `git push`만 사용, `--force` 없음 |
-| 임의 셸 금지 | `run_check`는 설정된 명령 배열만 실행 |
+| 임의 셸 금지 | `run_check`는 설정된 명령 배열만 실행 (그 명령이 ChatGPT가 고친 코드를 실행할 수는 있음) |
 | 자기 수정 금지 | writer와 검증 파일을 대상 저장소 밖에 설치 |
 | 비밀값 보호 | 터널 키를 저장소 밖 `tunnel.env`에 mode 600으로 저장 |
 
 ```bash
 node selfcheck.mjs
-# ALL PASS (7 assertions, 5 guards)
+# ALL PASS (10 assertions, 6 guards)
 
 node e2e-test.mjs
 # E2E PASS: branch -> write -> diff -> check -> commit -> push, main untouched
