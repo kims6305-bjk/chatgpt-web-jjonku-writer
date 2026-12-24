@@ -1,5 +1,7 @@
 # ChatGPT Web Jjonku Writer
 
+![chatgpt-web-jjonku-writer](docs/images/cover.png)
+
 [English](README.md) | [**한국어**](README.ko.md)
 
 > **쫀쿠**는 AI 커뮤니티에서 구독/계정을 부르는 은어입니다. **웹쫀쿠**는 Codex CLI 한도가 아니라 일반 ChatGPT 웹앱 한도를 활용하는 방식을 뜻합니다.

@@ -1,5 +1,7 @@
 # ChatGPT Web Jjonku Writer
 
+![chatgpt-web-jjonku-writer](docs/images/cover.png)
+
 [**English**](README.md) | [한국어](README.ko.md)
 
 > **TL;DR** — What: a local stdio MCP server behind OpenAI Secure Tunnel that gives web ChatGPT nine guarded tools to read, write, commit and open PRs in one repository on your machine, with no shell tool.
