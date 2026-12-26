@@ -97,7 +97,7 @@ Codex CLI와 `openai-codex` OAuth 경로는 Codex 사용량 풀을 소비합니�
 
 | 통제 | 강제 방식 |
 |---|---|
-| 저장소 밖 접근 금지 | 모든 경로가 `repo_root` 아래인지 확인 |
+| 저장소 밖 접근 금지 | 모든 경로가 `repo_root` 아래인지 확인. 심볼릭 링크는 실제 위치를 따라가 확인하고, 밖을 가리키면 거부 |
 | 보호 파일 금지 | `.git`은 항상 차단, `.github/workflows` 등은 `deny_paths`로 차단 |
 | 작업 브랜치 강제 | `chatgpt/*`가 아니면 쓰기·커밋 거부 |
 | force-push 금지 | `git push`만 사용, `--force` 없음 |
@@ -108,6 +108,9 @@ Codex CLI와 `openai-codex` OAuth 경로는 Codex 사용량 풀을 소비합니�
 ```bash
 node selfcheck.mjs
 # ALL PASS (10 assertions, 6 guards)
+
+node selfcheck-symlink.mjs   # 임시 저장소에서 실행
+# SYMLINK PASS (7 cases): links cannot leave the repo or reach .git
 
 node e2e-test.mjs
 # E2E PASS: branch -> write -> diff -> check -> commit -> push, main untouched

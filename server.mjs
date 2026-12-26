@@ -2,7 +2,7 @@
 // stdio MCP "git writer": the smallest server that lets web ChatGPT touch ONE repo over a tunnel.
 // No shell exposure. Only whitelisted check commands and fixed git/gh subcommands run.
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstatSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,8 +20,20 @@ const DENY = (CFG.deny_paths ?? [".github/workflows"]).map((p) => p.replace(/\/+
 
 const fail = (m) => { throw new Error(m); };
 
+// Follow symlinks before checking: a link inside the repo may point outside it. Dangling links throw.
+function realish(p) {
+  if (lstatSync(p, { throwIfNoEntry: false })) return realpathSync(p);
+  return path.join(realish(path.dirname(p)), path.basename(p));
+}
+
 function safePath(rel) {
-  const abs = path.resolve(ROOT, rel);
+  const lexical = path.resolve(ROOT, rel);
+  if (lexical !== ROOT && !lexical.startsWith(ROOT + path.sep)) fail(`path escapes repo: ${rel}`);
+  checkInside(ROOT, lexical, rel);
+  return checkInside(realpathSync(ROOT), realish(lexical), rel);
+}
+
+function checkInside(ROOT, abs, rel) {
   if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) fail(`path escapes repo: ${rel}`);
   const r = path.relative(ROOT, abs);
   // .git is always off limits: a file in .git/hooks would run on commit. Compare in lower case (macOS/Windows ignore case).

@@ -162,7 +162,7 @@ These are real and not fixable by configuration.
 | Control | Enforcement |
 |---|---|
 | No shell | there is no shell tool; `run_check` only runs commands listed in your config (those commands do run code ChatGPT may have edited) |
-| Path escape | resolved path must stay under `repo_root` |
+| Path escape | the path must stay under `repo_root`, also after following symlinks; links that point outside are refused |
 | Protected paths | `.git` is always rejected; `deny_paths` (e.g. `.github/workflows`) are rejected too |
 | Branch discipline | writes/commits refused unless on `chatgpt/*` |
 | No force-push | `git push` without `--force`; the only branch ever deleted is the remote work branch, after `pr_merge` merges it |
@@ -174,6 +174,9 @@ These are real and not fixable by configuration.
 ```
 $ node selfcheck.mjs
 ALL PASS (10 assertions, 6 guards)
+
+$ node selfcheck-symlink.mjs      # runs in its own throwaway repo
+SYMLINK PASS (7 cases): links cannot leave the repo or reach .git
 ```
 
 Guards proving things *fail* is only half. `e2e-test.mjs` proves the happy path against a throwaway

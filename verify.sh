@@ -22,6 +22,7 @@ if node -e 'const c=require(process.argv[1]); process.exit(c.read_only === true 
 else
   ( cd "$HOME_DIR" && node selfcheck.mjs )
 fi
+( cd "$HOME_DIR" && node selfcheck-symlink.mjs )
 
 echo "== calls forwarded from ChatGPT =="
 if [ -f "$HOME_DIR/tunnel.log" ]; then
